@@ -5,7 +5,9 @@ use crate::{
     domain::errors::common::AppError,
 };
 
-pub struct CreateRoom {}
+pub struct CreateRoom {
+    temporary: bool,
+}
 
 pub struct CreateRoomHandler {}
 
