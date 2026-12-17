@@ -1,0 +1,10 @@
+[package]
+name = "friendime"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+async-trait = "0.1"
+axum = { version = "0.8", features = ["ws"] }
+tokio = "1.54"
+uuid = "1.29"
