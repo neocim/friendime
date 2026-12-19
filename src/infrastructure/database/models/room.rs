@@ -8,7 +8,7 @@ pub struct Model {
     pub owner_id: Uuid,
     #[sea_orm(column_type = "JsonBinary", nullable)]
     pub playback_state: Option<Json>,
-    pub created_at: DateTimeUtc,
+    pub created_at: TimeDateTime,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

@@ -1,12 +1,12 @@
 use serde::Serialize;
 use uuid::Uuid;
 
-#[derive(Debug, Serialize)]
-pub struct UserId(Uuid);
+#[derive(Debug, Serialize, Clone, Copy)]
+pub struct UserId(pub Uuid);
 
 #[derive(Debug, Serialize)]
 pub struct User {
-    id: UserId,
+    pub id: UserId,
 }
 
 impl std::fmt::Display for UserId {
