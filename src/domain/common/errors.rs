@@ -1,3 +1,5 @@
+pub mod room;
+
 #[derive(Debug, thiserror::Error)]
 #[allow(unused)]
 pub enum AppError<E> {

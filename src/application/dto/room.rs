@@ -1,5 +1,5 @@
-use crate::domain::entities::user::UserId;
+use crate::domain::entities::room::RoomId;
 
 pub struct RoomCreated {
-    room_id: UserId,
+    room_id: RoomId,
 }

@@ -1,6 +1,6 @@
 use async_trait::async_trait;
 
-use crate::application::data::errors::{BeginTxError, CommitTxError, RollbackTxError};
+use crate::application::database::errors::{BeginTxError, CommitTxError, RollbackTxError};
 
 #[async_trait]
 pub trait RoomTxManager: Send + Sync {
