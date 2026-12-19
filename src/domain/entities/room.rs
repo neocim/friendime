@@ -10,7 +10,7 @@ use crate::domain::entities::user::UserId;
 pub struct RoomId(Uuid);
 
 #[derive(Debug, Serialize)]
-pub struct VideoUrl(String);
+pub struct VideoUri(String);
 
 #[derive(Debug, Serialize)]
 pub struct Room {
@@ -19,9 +19,10 @@ pub struct Room {
     playback_state: PlaybackState,
     created_at: UtcDateTime,
 }
+
 #[derive(Debug, Serialize)]
 pub struct PlaybackState {
-    video_id: VideoUrl,
+    video_id: VideoUri,
 }
 
 #[derive(Debug, Serialize)]

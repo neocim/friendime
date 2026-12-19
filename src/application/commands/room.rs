@@ -1,8 +1,10 @@
+use async_trait::async_trait;
+
 use crate::{
     application::{
         common::interactor::Interactor, dto::room::RoomCreated, errors::room::CreateRoomError,
     },
-    domain::errors::common::AppError,
+    domain::common::errors::AppError,
 };
 
 pub struct CreateRoom {
@@ -11,6 +13,7 @@ pub struct CreateRoom {
 
 pub struct CreateRoomHandler {}
 
+#[async_trait]
 impl Interactor<CreateRoom> for CreateRoomHandler {
     type Output = RoomCreated;
     type Err = AppError<CreateRoomError>;
