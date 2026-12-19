@@ -29,7 +29,7 @@ pub struct PlaybackState {
 pub struct ActiveRoom {
     id: RoomId,
     owner_id: UserId,
-    playback_state: PlaybackState,
+    playback_state: Option<PlaybackState>,
     members: HashMap<UserId, RoomMember>,
     created_at: UtcDateTime,
 }
