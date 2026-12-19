@@ -4,11 +4,11 @@ use crate::application::database::errors::{BeginTxError, CommitTxError, Rollback
 
 #[async_trait]
 pub trait RoomTxManager: Send + Sync {
-    async fn begin(&self) -> Result<Box<dyn RoomActiveTx>, BeginTxError>;
+    async fn begin(&self) -> Result<Box<dyn RoomTransaction>, BeginTxError>;
 }
 
 #[async_trait]
-pub trait RoomActiveTx: Send {
+pub trait RoomTransaction: Send {
     async fn commit(self: Box<Self>) -> Result<(), CommitTxError>;
     async fn rollback(self: Box<Self>) -> Result<(), RollbackTxError>;
 }

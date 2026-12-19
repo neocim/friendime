@@ -6,6 +6,11 @@ use crate::domain::{
 };
 
 #[async_trait]
+pub trait RoomRepository: Send + Sync {
+    async fn create(&self, room: &Room) -> Result<(), AppError<RoomAlreadyExists>>;
+}
+
+#[async_trait]
 pub trait ActiveRoomRepository: Send + Sync {
-    async fn create(&self, room: Room) -> Result<(), AppError<RoomAlreadyExists>>;
+    async fn create(&self, room: &Room) -> Result<(), AppError<RoomAlreadyExists>>;
 }

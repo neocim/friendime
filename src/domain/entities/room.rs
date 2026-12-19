@@ -14,10 +14,10 @@ pub struct VideoUri(String);
 
 #[derive(Debug, Serialize)]
 pub struct Room {
-    room_id: RoomId,
-    owner_id: UserId,
-    playback_state: PlaybackState,
-    created_at: UtcDateTime,
+    pub id: RoomId,
+    pub owner_id: UserId,
+    pub playback_state: Option<PlaybackState>,
+    pub created_at: UtcDateTime,
 }
 
 #[derive(Debug, Serialize)]
@@ -27,7 +27,7 @@ pub struct PlaybackState {
 
 #[derive(Debug, Serialize)]
 pub struct ActiveRoom {
-    room_id: RoomId,
+    id: RoomId,
     owner_id: UserId,
     playback_state: PlaybackState,
     members: HashMap<UserId, RoomMember>,
