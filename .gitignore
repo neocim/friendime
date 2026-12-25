@@ -21,6 +21,7 @@ Cargo.lock
 #.idea/
 
 # This files contains important confidential information
-config.toml
+dev.toml
+prod.toml
 .env
 *.session

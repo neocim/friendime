@@ -80,6 +80,7 @@ impl<Conn> RedisActiveRoomRepository<'_, Conn> {
         format!("room:{id}:members")
     }
 }
+
 #[async_trait]
 impl ActiveRoomRepository for RedisActiveRoomRepository<'_, ConnectionManager> {
     async fn create(&self, room: &Room) -> Result<(), AppError<RoomAlreadyExists>> {
