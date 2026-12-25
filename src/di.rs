@@ -21,18 +21,18 @@ pub async fn init(cfg: Config) -> Result<Container, ResolveErrorKind> {
 registry! {
     use froodi::{DefaultScope::App, instance};
 
-    provide(App, instance(cfg.database)),
+    provide(App, instance(cfg.postgres)),
 }
 
 #[fragment(pub infrastructure())]
 registry! {
     use froodi::DefaultScope::App;
 
-    provide(App, get_database_conn),
+    provide(App, create_database_conn),
 }
 
-async fn get_database_conn(
-    Inject(cfg): Inject<config::Database>,
+async fn create_database_conn(
+    Inject(cfg): Inject<config::Postgres>,
 ) -> Result<DatabaseConnection, InstantiateErrorKind> {
     let mut options = ConnectOptions::new(cfg.get_postgres_url());
     options.sqlx_logging(false);

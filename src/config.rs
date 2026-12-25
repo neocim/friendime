@@ -5,9 +5,10 @@ use thiserror::Error;
 
 #[derive(Deserialize)]
 pub struct Config {
-    pub serve: Server,
+    pub server: Server,
     pub logging: Logging,
-    pub database: Database,
+    pub postgres: Postgres,
+    pub redis: Redis,
 }
 
 #[derive(Deserialize)]
@@ -16,7 +17,7 @@ pub struct Server {
 }
 
 #[derive(Deserialize, Clone)]
-pub struct Database {
+pub struct Postgres {
     pub host: Box<str>,
     pub port: i16,
     pub user: Box<str>,
@@ -25,7 +26,7 @@ pub struct Database {
     pub database: Box<str>,
 }
 
-impl Database {
+impl Postgres {
     pub fn get_postgres_url(&self) -> String {
         format!(
             "postgres://{user}:{password}@{host}:{port}/{database}",
@@ -36,6 +37,12 @@ impl Database {
             database = self.database,
         )
     }
+}
+
+#[derive(Deserialize, Clone)]
+pub struct Redis {
+    pub host: Box<str>,
+    pub port: i16,
 }
 
 #[derive(Deserialize)]
