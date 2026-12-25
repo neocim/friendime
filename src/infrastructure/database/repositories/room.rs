@@ -1,11 +1,11 @@
 use crate::domain::{
     common::errors::{AppError, room::RoomAlreadyExists},
-    entities::room::Room,
+    entities::room::{Room, RoomId},
     repositories::room::{ActiveRoomRepository, RoomRepository},
 };
 use crate::infrastructure::database::models::room::ActiveModel as RoomModel;
 use async_trait::async_trait;
-use redis::{AsyncTypedCommands as _, aio::ConnectionLike as RedisConnectionTrait};
+use redis::{AsyncTypedCommands as _, aio::ConnectionManager};
 use sea_orm::{ActiveModelTrait, ConnectionTrait, Set, SqlErr};
 
 const TTL_SECS: i64 = 3600;
@@ -15,7 +15,7 @@ pub struct SeaOrmRoomRepository<'a, Conn> {
 }
 
 pub struct RedisActiveRoomRepository<'a, Conn> {
-    conn: &'a mut Conn,
+    conn: &'a Conn,
 }
 
 impl<'a, Conn> SeaOrmRoomRepository<'a, Conn> {
@@ -25,7 +25,7 @@ impl<'a, Conn> SeaOrmRoomRepository<'a, Conn> {
 }
 
 impl<'a, Conn> RedisActiveRoomRepository<'a, Conn> {
-    pub const fn new(conn: &'a mut Conn) -> Self {
+    pub const fn new(conn: &'a Conn) -> Self {
         Self { conn }
     }
 }
@@ -63,20 +63,36 @@ impl<Conn: ConnectionTrait> RoomRepository for SeaOrmRoomRepository<'_, Conn> {
     }
 }
 
+impl<Conn> RedisActiveRoomRepository<'_, Conn> {
+    fn marker_key(&self, id: RoomId) -> String {
+        format!("room:{id}:exists")
+    }
+
+    fn meta_key(&self, id: RoomId) -> String {
+        format!("room:{id}:meta")
+    }
+
+    fn playback_key(&self, id: RoomId) -> String {
+        format!("room:{id}:playback")
+    }
+
+    fn members_key(&self, id: RoomId) -> String {
+        format!("room:{id}:members")
+    }
+}
 #[async_trait]
-impl<Conn: RedisConnectionTrait + Send + Sync> ActiveRoomRepository
-    for RedisActiveRoomRepository<'_, Conn>
-{
-    async fn create(&mut self, room: &Room) -> Result<(), AppError<RoomAlreadyExists>> {
-        let id = room.id.0;
-        let marker_key = format!("room:{id}:exists");
-        let meta_key = format!("room:{id}:meta");
-        let playback_key = format!("room:{id}:playback");
-        let members_key = format!("room:{id}:members");
+impl ActiveRoomRepository for RedisActiveRoomRepository<'_, ConnectionManager> {
+    async fn create(&self, room: &Room) -> Result<(), AppError<RoomAlreadyExists>> {
+        let id = room.id;
+        let meta_key = self.meta_key(id);
+        let playback_key = self.playback_key(id);
+        let marker_key = self.marker_key(id);
+        let members_key = self.members_key(id);
 
         let created: bool = self
             .conn
-            .set_nx(&marker_key, "1")
+            .clone()
+            .set_nx(marker_key, "1")
             .await
             .map_err(|e| AppError::Unexpected(e.into()))?;
 
@@ -99,10 +115,10 @@ impl<Conn: RedisConnectionTrait + Send + Sync> ActiveRoomRepository
 
         pipe.expire(&playback_key, TTL_SECS)
             .ignore()
-            .expire(&members_key, TTL_SECS)
+            .expire(members_key, TTL_SECS)
             .ignore();
 
-        pipe.query_async::<()>(self.conn)
+        pipe.query_async::<()>(&mut (self.conn.clone()))
             .await
             .map_err(|e| AppError::Unexpected(e.into()))?;
 
