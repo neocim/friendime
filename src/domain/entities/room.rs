@@ -22,7 +22,7 @@ pub struct Room {
 
 #[derive(Debug, Serialize)]
 pub struct PlaybackState {
-    video_id: VideoUri,
+    pub video_uri: VideoUri,
 }
 
 #[derive(Debug, Serialize)]

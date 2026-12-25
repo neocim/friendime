@@ -12,5 +12,5 @@ pub trait RoomRepository: Send + Sync {
 
 #[async_trait]
 pub trait ActiveRoomRepository: Send + Sync {
-    async fn create(&self, room: &Room) -> Result<(), AppError<RoomAlreadyExists>>;
+    async fn create(&mut self, room: &Room) -> Result<(), AppError<RoomAlreadyExists>>;
 }

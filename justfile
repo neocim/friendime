@@ -5,3 +5,7 @@ run-db:
         -e POSTGRES_PASSWORD=admin \
         -e POSTGRES_DB=db \
         postgres:17-alpine
+
+# update this ______________+0sada-s=f0asflak;sjfas
+migrate:
+    sea-orm-cli migrate -u postgres://admin:admin@localhost/db up
